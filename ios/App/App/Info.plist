@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Radio Deutsch transkribiert deine Aufnahmen auf Deutsch, damit du mit Text und arabischer Übersetzung lernen kannst. / Radio Deutsch transcribes your recordings in German so you can study with text and Arabic translation.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
