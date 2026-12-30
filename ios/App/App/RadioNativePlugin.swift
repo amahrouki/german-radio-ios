@@ -24,7 +24,9 @@ public class RadioNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "deleteRecording", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareRecording", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "transcribe", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "translate", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "translate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fetchText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "streamTitle", returnType: CAPPluginReturnPromise)
     ]
 
     private var recorder: StreamRecorder?
@@ -58,7 +60,8 @@ public class RadioNativePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let stationName = call.getString("stationName") ?? "Radio"
-        let rec = StreamRecorder(directory: recordingsDir(), stationName: stationName)
+        let programTitle = call.getString("programTitle") ?? ""
+        let rec = StreamRecorder(directory: recordingsDir(), stationName: stationName, programTitle: programTitle)
         recorder = rec
         rec.start(url: url) { [weak self] errorMessage in
             DispatchQueue.main.async {
@@ -298,6 +301,51 @@ public class RadioNativePlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
     }
+
+    // MARK: - Live program title helpers
+
+    /// Generic GET returning body text (no CORS limits) for broadcaster
+    /// schedule APIs, e.g. the ORF Audio API.
+    @objc func fetchText(_ call: CAPPluginCall) {
+        guard let urlString = call.getString("url"), let url = URL(string: urlString),
+              url.scheme == "https" || url.scheme == "http" else {
+            call.reject("Keine gültige URL. / Invalid URL.")
+            return
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+        request.setValue("RadioDeutsch/2.3 (iOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error {
+                call.reject("Abruf fehlgeschlagen: \(error.localizedDescription) / Fetch failed.")
+                return
+            }
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            var body = ""
+            if let data = data {
+                body = String(data: data.prefix(2 * 1024 * 1024), encoding: .utf8) ?? ""
+            }
+            call.resolve(["status": status, "body": body])
+        }.resume()
+    }
+
+    /// Reads the ICY metadata block of a live stream and returns its
+    /// StreamTitle (current program on talk stations, song on music ones).
+    @objc func streamTitle(_ call: CAPPluginCall) {
+        guard let urlString = call.getString("url"), let url = URL(string: urlString) else {
+            call.reject("Keine gültige Sender-URL. / Invalid station URL.")
+            return
+        }
+        let fetcher = IcyTitleFetcher()
+        fetcher.fetch(url: url) { title in
+            if let title = title, !title.isEmpty {
+                call.resolve(["title": title])
+            } else {
+                call.reject("Kein Streamtitel. / No stream title.")
+            }
+        }
+    }
 }
 
 // MARK: - Stream recorder (URLSession data task -> file)
@@ -305,6 +353,7 @@ public class RadioNativePlugin: CAPPlugin, CAPBridgedPlugin {
 private final class StreamRecorder: NSObject, URLSessionDataDelegate {
     private let directory: URL
     private let stationName: String
+    private let programTitle: String
     private var session: URLSession?
     private var task: URLSessionDataTask?
     private var handle: FileHandle?
@@ -317,9 +366,10 @@ private final class StreamRecorder: NSObject, URLSessionDataDelegate {
     private var stopped = false
     private let lock = NSLock()
 
-    init(directory: URL, stationName: String) {
+    init(directory: URL, stationName: String, programTitle: String = "") {
         self.directory = directory
         self.stationName = stationName
+        self.programTitle = programTitle
         super.init()
     }
 
@@ -422,7 +472,7 @@ private final class StreamRecorder: NSObject, URLSessionDataDelegate {
         }
 
         let duration = Date().timeIntervalSince(startedAt)
-        let info: [String: Any] = [
+        var info: [String: Any] = [
             "fileName": file.lastPathComponent,
             "path": file.absoluteString,
             "stationName": stationName,
@@ -431,6 +481,10 @@ private final class StreamRecorder: NSObject, URLSessionDataDelegate {
             "format": format,
             "sizeBytes": size
         ]
+        if !programTitle.isEmpty {
+            info["programTitle"] = programTitle
+            info["title"] = "\(stationName) — \(programTitle)"
+        }
         if let data = try? JSONSerialization.data(withJSONObject: info) {
             try? data.write(to: file.deletingPathExtension().appendingPathExtension("json"))
         }
@@ -511,5 +565,109 @@ private struct TranslationHostView: View {
         .translationTask(model.configuration) { session in
             await model.run(session)
         }
+    }
+}
+
+
+// MARK: - ICY StreamTitle fetcher
+
+private final class IcyTitleFetcher: NSObject, URLSessionDataDelegate {
+    private var session: URLSession?
+    private var task: URLSessionDataTask?
+    private var completion: ((String?) -> Void)?
+    private var metaint = 0
+    private var buffer = Data()
+    private var finished = false
+    private let lock = NSLock()
+
+    func fetch(url: URL, completion: @escaping (String?) -> Void) {
+        self.completion = completion
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.setValue("RadioDeutsch/2.3 (iOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("1", forHTTPHeaderField: "Icy-MetaData")
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 20
+        session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+        task = session?.dataTask(with: request)
+        task?.resume()
+        // Hard stop: metadata block arrives within the first ~16-32 KB.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 25) { [weak self] in
+            self?.finish(nil)
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
+                    didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        if let http = response as? HTTPURLResponse {
+            if !(200...299).contains(http.statusCode) {
+                completionHandler(.cancel)
+                finish(nil)
+                return
+            }
+            for (key, value) in http.allHeaderFields {
+                if (key as? String)?.lowercased() == "icy-metaint",
+                   let text = value as? String, let parsed = Int(text) {
+                    metaint = parsed
+                }
+            }
+        }
+        if metaint <= 0 {
+            completionHandler(.cancel)
+            finish(nil)
+            return
+        }
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        lock.lock()
+        buffer.append(data)
+        let needed = metaint + 1
+        var title: String? = nil
+        var done = false
+        if buffer.count > needed {
+            let metaLength = Int(buffer[metaint]) * 16
+            if metaLength == 0 {
+                done = true // empty metadata block
+            } else if buffer.count >= needed + metaLength {
+                let meta = buffer.subdata(in: needed..<(needed + metaLength))
+                let text = String(data: meta, encoding: .utf8)
+                    ?? String(data: meta, encoding: .isoLatin1) ?? ""
+                title = Self.parseStreamTitle(text)
+                done = true
+            }
+        }
+        lock.unlock()
+        if done { finish(title) }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        finish(nil)
+    }
+
+    private func finish(_ title: String?) {
+        lock.lock()
+        if finished { lock.unlock(); return }
+        finished = true
+        let completion = self.completion
+        self.completion = nil
+        lock.unlock()
+        task?.cancel()
+        session?.invalidateAndCancel()
+        completion?(title)
+    }
+
+    private static func parseStreamTitle(_ meta: String) -> String? {
+        guard let start = meta.range(of: "StreamTitle='") else { return nil }
+        let rest = meta[start.upperBound...]
+        if let end = rest.range(of: "';") {
+            return String(rest[..<end.lowerBound])
+        }
+        if let end = rest.range(of: "'") {
+            return String(rest[..<end.lowerBound])
+        }
+        return String(rest).trimmingCharacters(in: CharacterSet(charactersIn: "\0 "))
     }
 }

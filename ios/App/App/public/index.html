@@ -3,113 +3,331 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Radio Deutsch &amp; Österreich</title>
+<title>Deutsch &amp; Österreich Radio</title>
 <style>
-  :root{--bg:#0F0F23;--card:#1B1B30;--card2:#23233F;--text:#F8FAFC;--muted:#A8B3C7;--accent:#22C55E;--accent-text:#0F172A;--border:#312E81;--danger:#DC2626;--rec:#EF4444}
+  :root{
+    --bg:#0a0f16;--card:#131c28;--card2:#1a2536;--card3:#0f1723;
+    --text:#f4f7fb;--muted:#93a5bb;--amber:#f5a623;--amber2:#ffb020;
+    --red:#e02424;--border:#24344a;--amber-border:rgba(245,166,35,.45);
+    --seg:#162233;--seg-active:#0d1622;--input:#131e2d;--ar:#ffd98a;
+  }
+  body.light{
+    --bg:#f4f1ea;--card:#ffffff;--card2:#f7f3ea;--card3:#efe9db;
+    --text:#16222f;--muted:#5d6b7a;--border:#ddd3bd;--seg:#e9e2d2;
+    --seg-active:#ffffff;--input:#ffffff;--ar:#8a5a00;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) 16px 132px}
-  h1{font-size:24px;margin:20px 0 4px}
-  .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
-  .maintabs{display:flex;gap:8px;margin-bottom:14px}
-  .maintabs button{flex:1;min-height:52px;border:0;border-radius:12px;background:var(--card);color:var(--text);font-size:16px;font-weight:600}
-  .maintabs button.active{background:var(--accent);color:var(--accent-text);font-weight:800}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tabs button{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--card);color:var(--text);font-size:15px}
-  .tabs button.active{background:var(--accent);color:var(--accent-text);font-weight:700}
-  input[type=search]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:0 14px;font-size:16px;margin-bottom:14px}
-  .station{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
-  .station .info{flex:1;min-width:0}
-  .station .name{font-size:18px;font-weight:700;overflow-wrap:anywhere}
-  .station .desc{color:var(--muted);font-size:13px;margin-top:2px}
-  .play{width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-text);font-size:22px;flex:none}
-  .fav{width:48px;height:48px;border-radius:12px;border:0;background:transparent;color:var(--muted);font-size:22px;flex:none}
-  .fav.on{color:var(--accent)}
-  .station.playing{outline:2px solid var(--accent)}
-  #bar{position:fixed;left:0;right:0;bottom:0;background:#020617;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:20}
-  #bar .now{flex:1;min-width:0}
-  #bar .now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #bar .now span{color:var(--muted);font-size:13px}
-  #stop{min-height:52px;padding:0 16px;border:0;border-radius:12px;background:var(--danger);color:#fff;font-size:16px;font-weight:700}
-  #recBtn{min-height:52px;min-width:64px;padding:0 14px;border:0;border-radius:12px;background:var(--card2);color:var(--text);font-size:16px;font-weight:700}
-  #recBtn .dot{color:var(--rec);font-size:18px}
-  #recBtn.recording{background:var(--rec);color:#fff}
-  #recBtn.recording .dot{color:#fff;animation:blink 1s infinite}
-  @keyframes blink{50%{opacity:.25}}
-  .err{color:#FCA5A5;font-size:14px;margin:8px 0;white-space:pre-wrap}
-  .ok{color:var(--accent);font-size:14px;margin:8px 0}
-  .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
-  .card .title{font-size:17px;font-weight:700;overflow-wrap:anywhere}
-  .card .meta{color:var(--muted);font-size:13px;margin:3px 0 10px}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);
+    padding:calc(env(safe-area-inset-top) + 14px) 16px 190px}
+  button{font-family:inherit;cursor:pointer}
+  h1{font-size:25px;margin:0;line-height:1.15}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .apphead{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+  .apphead .titles{flex:1;min-width:0}
+  .iconbtn{width:52px;height:52px;flex:none;border-radius:14px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);font-size:22px}
+  h2.viewtitle{font-size:26px;margin:4px 0 4px}
+  .viewsub{color:var(--muted);font-size:15px;line-height:1.45;margin-bottom:16px}
+  .err{color:#fca5a5;font-size:14px;margin:8px 0;white-space:pre-wrap}
+  .ok{color:#7ee2a0;font-size:14px;margin:8px 0}
+  .empty{color:var(--muted);text-align:center;padding:28px 12px;font-size:15px;line-height:1.6}
+  .notice{background:#14532d;color:#e7f7ec;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.5}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .btn{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--card2);color:var(--text);font-size:15px;font-weight:600}
-  .btn.primary{background:var(--accent);color:var(--accent-text);font-weight:800}
-  .btn.danger{background:transparent;color:#FCA5A5;border:1px solid #7F1D1D}
+  .btn{min-height:48px;padding:0 16px;border:1px solid var(--border);border-radius:12px;
+    background:var(--card2);color:var(--text);font-size:15px;font-weight:600}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:#1a1200;font-weight:800}
+  .btn.danger{background:transparent;color:#fca5a5;border-color:#7f1d1d}
   .btn:disabled{opacity:.45}
-  .progress{height:8px;background:var(--card2);border-radius:4px;margin:10px 0;overflow:hidden}
-  .progress>div{height:100%;width:0;background:var(--accent)}
-  .time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-  .transcript{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
-  .line{padding:8px 6px;border-radius:10px}
-  .line:nth-child(odd){background:rgba(255,255,255,.03)}
-  .line .de{font-size:17px;line-height:1.55}
-  .line .de .w{border:0;background:transparent;color:var(--text);font:inherit;padding:2px 1px;min-height:32px;border-radius:6px;cursor:pointer}
-  .line .de .w:active{background:var(--accent);color:var(--accent-text)}
-  .line .ar{direction:rtl;text-align:right;color:#BBF7D0;font-size:16px;line-height:1.7;margin-top:2px}
-  .line .ts{color:var(--muted);font-size:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px}
+
+  /* Hero radio face */
+  .hero{background:linear-gradient(160deg,#16263a,#0c1624 70%);border:1px solid var(--amber-border);
+    border-radius:22px;padding:18px;margin-bottom:16px;color:#f4f7fb}
+  .hero-top{display:flex;align-items:center;gap:10px}
+  .onair{display:flex;align-items:center;gap:8px;border:1px solid #33465e;border-radius:999px;
+    padding:7px 14px;font-size:13px;font-weight:800;letter-spacing:.12em;color:#93a5bb}
+  .onair .dot{width:11px;height:11px;border-radius:50%;background:#4b617a}
+  .hero.live .onair{color:#fff;border-color:rgba(224,36,36,.6)}
+  .hero.live .onair .dot{background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .hero-status{flex:1;text-align:center;color:#c7d3e2;font-size:16px}
+  .eq{display:flex;gap:4px;align-items:flex-end;height:18px}
+  .eq span{width:5px;height:5px;border-radius:50%;background:#8a6a2a}
+  .hero.live .eq span{border-radius:2px;background:var(--amber);animation:eq .7s infinite alternate}
+  .hero.live .eq span:nth-child(2){animation-delay:.15s}.hero.live .eq span:nth-child(3){animation-delay:.3s}
+  .hero.live .eq span:nth-child(4){animation-delay:.45s}.hero.live .eq span:nth-child(5){animation-delay:.6s}
+  @keyframes eq{from{height:5px}to{height:18px}}
+  .hero-main{display:flex;gap:12px;align-items:flex-start;margin-top:14px}
+  .hero-info{flex:1;min-width:0}
+  .hero-name{font-size:40px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+  .hero-meta{color:#c7d3e2;font-size:15px;margin-top:6px}
+  .hero-desc{color:var(--amber2);font-size:16px;line-height:1.45;margin-top:8px}
+  .freq{flex:none;border:1px solid var(--amber-border);border-radius:14px;padding:10px 14px;text-align:center;background:rgba(0,0,0,.25)}
+  .freq b{display:block;color:var(--amber2);font-size:26px;font-variant-numeric:tabular-nums}
+  .freq span{color:#c9a24d;font-size:12px;letter-spacing:.15em}
+  .dial{position:relative;margin-top:18px;border:1px solid rgba(245,166,35,.35);border-radius:14px;
+    background:rgba(0,0,0,.35);padding:14px 14px 8px}
+  .dial-track{position:relative;height:34px;
+    background:repeating-linear-gradient(90deg,rgba(245,166,35,.85) 0 2px,transparent 2px 10%) bottom/100% 14px no-repeat,
+               repeating-linear-gradient(90deg,rgba(245,166,35,.5) 0 1px,transparent 1px 2%) bottom/100% 8px no-repeat}
+  .needle{position:absolute;top:-4px;bottom:0;width:3px;margin-left:-1px;background:var(--red);
+    border-radius:2px;transition:left .5s ease;box-shadow:0 0 8px rgba(224,36,36,.8)}
+  .needle::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);
+    width:11px;height:11px;border-radius:50%;background:var(--red)}
+  .dial-nums{display:flex;justify-content:space-between;color:var(--amber2);font-size:14px;
+    font-variant-numeric:tabular-nums;padding:2px 0 4px}
+
+  /* Segmented filter + search */
+  .segmented{display:flex;background:var(--seg);border:1px solid var(--border);border-radius:16px;padding:5px;gap:4px;margin-bottom:12px}
+  .segmented button{flex:1;min-height:48px;border:0;border-radius:12px;background:transparent;
+    color:var(--muted);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
+  .segmented button.active{background:var(--seg-active);color:var(--text);font-weight:800}
+  .segmented .count{color:var(--muted);font-size:13px}
+  .segmented button.active .count{background:rgba(245,166,35,.25);color:var(--amber2);
+    border-radius:999px;padding:2px 9px;font-weight:800}
+  .searchrow{display:flex;gap:8px;margin-bottom:18px}
+  .searchwrap{flex:1;position:relative}
+  .searchwrap .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+  input[type=search]{width:100%;min-height:54px;border-radius:16px;border:1px solid var(--border);
+    background:var(--input);color:var(--text);padding:0 14px 0 44px;font-size:16px}
+  .favchip{min-height:54px;padding:0 16px;border-radius:16px;border:1px solid var(--border);
+    background:var(--input);color:var(--muted);font-size:16px;font-weight:700}
+  .favchip.active{color:var(--amber2);border-color:var(--amber-border)}
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 12px}
+  .sechead h3{font-size:20px;margin:0}
+  .sechead span{color:var(--muted);font-size:14px}
+  .chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;display:flex;align-items:center;gap:10px;background:var(--card);
+    border:1px solid var(--border);border-radius:16px;padding:10px 16px 10px 10px;color:var(--text);text-align:left}
+  .chip.playing{border-color:var(--amber)}
+  .chip .cname{font-size:16px;font-weight:700;white-space:nowrap}
+  .chip .csub{color:var(--muted);font-size:13px;white-space:nowrap}
+  .chip .csub .star{color:var(--amber2)}
+  .mono{width:56px;height:56px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:17px}
+  .mono.small{width:48px;height:48px;font-size:15px;border-radius:12px}
+
+  /* Station cards */
+  .station{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);
+    border-radius:18px;padding:14px;margin-bottom:12px}
+  .station.playing{border-color:var(--amber)}
+  .station .info{flex:1;min-width:0}
+  .station .nameline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .station .name{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+  .pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+  .pill.at{background:rgba(224,36,90,.18);color:#ff8fab}
+  .pill.de{background:rgba(37,99,235,.2);color:#7db4ff}
+  .station .desc{color:var(--muted);font-size:14px;line-height:1.4;margin-top:3px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fav{width:48px;height:48px;flex:none;border:0;border-radius:12px;background:transparent;color:#54687f;font-size:24px}
+  .fav.on{color:var(--amber2)}
+  .play{width:58px;height:58px;flex:none;border:0;border-radius:16px;background:var(--amber);
+    color:#1a1200;font-size:22px;font-weight:800}
+
+  /* Bottom player bar + tab bar */
+  #bar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:30;
+    background:#0d1622;border-top:1px solid var(--border);padding:10px 14px;
+    display:flex;align-items:center;gap:12px;color:#f4f7fb}
+  body.light #bar{background:#fff;color:var(--text)}
+  #bar .now{flex:1;min-width:0}
+  #bar .now b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bar .now span{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #barPlay{width:58px;height:58px;flex:none;border:0;border-radius:16px;background:var(--amber);
+    color:#1a1200;font-size:22px;font-weight:800}
+  #recBtn{min-height:58px;flex:none;padding:0 20px;border:0;border-radius:16px;background:var(--red);
+    color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px}
+  #recBtn .dot{width:14px;height:14px;border-radius:50%;background:#fff}
+  #recBtn.recording{animation:pulse 1.2s infinite}
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#0d1622;border-top:1px solid var(--border);
+    display:flex;padding-bottom:env(safe-area-inset-bottom)}
+  body.light #tabbar{background:#fff}
+  #tabbar button{flex:1;min-height:66px;border:0;background:transparent;color:#8fa3ba;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600}
+  #tabbar button .tic{font-size:21px;line-height:1}
+  #tabbar button.active{color:var(--amber2)}
+  #tabbar button.active::before{content:"";position:absolute;top:0;left:26%;right:26%;height:3px;
+    border-radius:0 0 4px 4px;background:var(--amber)}
+  .badge{position:absolute;top:6px;right:calc(50% - 26px);background:var(--amber);color:#1a1200;
+    font-size:11px;font-weight:800;border-radius:999px;min-width:20px;height:20px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px}
+
+  /* Aufnahmen */
+  .recbadge{background:var(--card2);border:1px solid var(--border);color:var(--muted);
+    border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .player .phead{display:flex;gap:10px;align-items:flex-start}
+  .player .pinfo{flex:1;min-width:0}
+  .player .pkicker{color:var(--amber2);font-weight:800;font-size:14px}
+  .player .ptitle{font-size:20px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+  input[type=range]{width:100%;height:48px;accent-color:var(--amber)}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+  .transport{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0 4px}
+  .skip{min-height:56px;padding:0 18px;border:1px solid var(--border);border-radius:16px;
+    background:var(--card2);color:var(--text);font-size:16px;font-weight:700}
+  #recPlayBtn{width:76px;height:76px;border:0;border-radius:50%;background:var(--amber);
+    color:#1a1200;font-size:28px;font-weight:800}
+  .grouplabel{color:var(--muted);font-size:14px;margin:16px 0 8px}
+  .speedrow{display:flex;gap:8px}
+  .speedrow button{flex:1;min-height:52px;border:1px solid var(--border);border-radius:14px;
+    background:var(--card2);color:var(--text);font-size:16px;font-weight:700}
+  .speedrow button.active{background:var(--amber);border-color:var(--amber);color:#1a1200}
+  .abrow{display:flex;gap:8px}
+  .abrow button{flex:1;min-height:52px;border:1px solid var(--border);border-radius:14px;
+    background:var(--card2);color:var(--text);font-size:16px;font-weight:600}
+  .reccard.playing{border-color:var(--amber)}
+  .reccard .title{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+  .reccard .meta{color:var(--muted);font-size:14px;margin:4px 0 12px}
+  .reccard .row .btn{flex:1}
+
+  /* Lernen */
+  select{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--border);
+    background:var(--card3);color:var(--text);padding:0 14px;font-size:16px;margin:8px 0 12px}
+  .widebtn{width:100%;min-height:54px;border:1px solid var(--border);border-radius:14px;
+    background:var(--card2);color:var(--text);font-size:16px;font-weight:700}
+  .sentence{margin-bottom:12px}
+  .sentence .shead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .sentence .listen{min-height:48px;padding:0 16px;border:1px solid var(--border);border-radius:12px;
+    background:var(--card2);color:var(--text);font-size:15px;font-weight:700}
+  .sentence .hint{flex:1;text-align:right;color:var(--muted);font-size:13px}
+  .sentence .de{font-size:19px;line-height:1.65}
+  .sentence .de .w{border:0;background:transparent;color:var(--text);font:inherit;
+    padding:2px 1px;min-height:36px;border-radius:6px}
+  .sentence .de .w:active{background:var(--amber);color:#1a1200}
+  .sentence .ar{direction:rtl;text-align:right;color:var(--ar);font-size:17px;line-height:1.7;margin-top:6px}
+  .sentence .ts{color:var(--muted);font-size:12px}
+
+  /* Wortschatz */
+  .wordhead{display:flex;gap:10px;align-items:flex-start}
+  .wordhead .titles{flex:1;min-width:0}
+  .filterchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+  .filterchips::-webkit-scrollbar{display:none}
+  .filterchips button{flex:none;min-height:48px;padding:0 18px;border:1px solid var(--border);
+    border-radius:14px;background:var(--card2);color:var(--text);font-size:15px;font-weight:700}
+  .filterchips button.active{background:var(--amber);border-color:var(--amber);color:#1a1200}
   .word{display:flex;gap:10px;align-items:flex-start}
   .word .info{flex:1;min-width:0}
   .word .de{font-size:19px;font-weight:800}
-  .word .ar{direction:rtl;text-align:right;color:#BBF7D0;font-size:17px}
+  .word .ar{direction:rtl;text-align:right;color:var(--ar);font-size:17px}
   .word .ctx{color:var(--muted);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
-  .empty{color:var(--muted);text-align:center;padding:28px 12px;font-size:15px;line-height:1.6}
+
+  /* Word sheet */
   #sheetWrap{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:40}
   #sheetWrap.open{display:flex}
   #sheet{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
   #sheet .de{font-size:26px;font-weight:800}
-  #sheet .ar{direction:rtl;text-align:right;color:#BBF7D0;font-size:20px;margin:8px 0;min-height:30px}
-  #sheet .ctx{color:var(--muted);font-size:14px;margin-bottom:16px;overflow-wrap:anywhere}
+  #sheet .ar{direction:rtl;text-align:right;color:var(--ar);font-size:20px;margin:8px 0;min-height:30px;font-weight:700}
+  #sheet .ctx{color:var(--muted);font-size:14px;margin-bottom:16px;overflow-wrap:anywhere;line-height:1.5}
   #sheet .row .btn{flex:1;min-height:52px}
-  .notice{background:#14532D;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.5}
+
+  @media (prefers-reduced-motion:reduce){
+    .hero.live .onair .dot,.hero.live .eq span,#recBtn.recording{animation:none}
+    .needle{transition:none}
+  }
 </style>
 </head>
 <body>
-<h1>Radio Deutsch &amp; Österreich</h1>
-<div class="sub" id="subline">15 Sender · Live hören · Aufnehmen · Transkribieren</div>
-
-<div class="maintabs" role="tablist">
-  <button data-view="sender" class="active">Sender</button>
-  <button data-view="aufnahmen">Aufnahmen</button>
-  <button data-view="woerter">Meine Wörter</button>
-</div>
+<header class="apphead">
+  <div class="titles">
+    <h1>Deutsch &amp; Österreich Radio</h1>
+    <div class="sub">Live hören · MP3 aufnehmen · Deutsch lernen</div>
+  </div>
+  <button class="iconbtn" id="themeBtn" aria-label="Hell/Dunkel">☀️</button>
+  <button class="iconbtn" id="infoBtn" aria-label="Info">⚙️</button>
+</header>
 
 <div id="view-sender">
-  <div class="tabs">
-    <button data-f="ALL" class="active">Alle</button>
-    <button data-f="AT">Österreich</button>
-    <button data-f="DE">Deutschland</button>
-    <button data-f="FAV">★ Favoriten</button>
+  <section class="hero" id="hero">
+    <div class="hero-top">
+      <div class="onair"><span class="dot"></span>ON AIR</div>
+      <div class="hero-status" id="heroStatus">Bereit</div>
+      <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="hero-main">
+      <div class="hero-info">
+        <div class="hero-name" id="heroName">Ö1</div>
+        <div class="hero-meta" id="heroMeta">Österreich • Wien • MP3</div>
+        <div class="hero-desc" id="heroDesc">Kultur, Nachrichten und Gespräche — ideal zum Lernen</div>
+      </div>
+      <div class="freq"><b id="freqVal">92.0</b><span>MHz&nbsp;&nbsp;FM</span></div>
+    </div>
+    <div class="dial" aria-hidden="true">
+      <div class="dial-track"><div class="needle" id="needle"></div></div>
+      <div class="dial-nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+    </div>
+  </section>
+
+  <div class="segmented" role="tablist">
+    <button data-f="ALL" class="active">Alle <span class="count" id="countAll">15</span></button>
+    <button data-f="AT">Österreich <span class="count" id="countAT">5</span></button>
+    <button data-f="DE">Deutschland <span class="count" id="countDE">10</span></button>
   </div>
-  <input type="search" id="q" placeholder="Sender suchen / Search stations">
+  <div class="searchrow">
+    <div class="searchwrap"><span class="mag">🔍</span>
+      <input type="search" id="q" placeholder="Sender suchen (Ö1, Nachrichten, Kultur...)"></div>
+    <button class="favchip" id="favChip" aria-label="Favoriten">★</button>
+  </div>
   <div id="err" class="err"></div>
   <div id="ok" class="ok"></div>
+
+  <div id="favSection" hidden>
+    <div class="sechead"><h3>Favoriten &amp; Zuletzt gehört</h3><span>Schnellzugriff</span></div>
+    <div class="chips" id="favChips"></div>
+  </div>
+
+  <div class="sechead"><h3>Alle Sender (Österreich zuerst)</h3><span id="listCount">15</span></div>
   <div id="list"></div>
 </div>
 
 <div id="view-aufnahmen" hidden>
+  <div class="sechead" style="align-items:flex-start">
+    <div><h2 class="viewtitle">Aufnahmen</h2>
+      <div class="viewsub" style="margin-bottom:0">Lokal auf deinem Gerät als echte MP3-Dateien gespeichert</div></div>
+    <span class="recbadge" id="recBadge">0 MP3</span>
+  </div>
   <div id="recNotice"></div>
   <div id="recErr" class="err"></div>
+  <div id="playerCard"></div>
   <div id="recList"></div>
 </div>
 
-<div id="view-woerter" hidden>
+<div id="view-lernen" hidden>
+  <h2 class="viewtitle">Lernen mit Sätzen &amp; Wortschatz</h2>
+  <div class="viewsub">Tippe auf einen Satz zum Anhören und auf ein deutsches Wort zum Speichern im Wortschatz</div>
+  <div class="card">
+    <div style="color:var(--muted);font-size:15px">Aufnahme wählen:</div>
+    <select id="learnSelect"></select>
+    <button class="widebtn" id="toggleAr">Arabische Übersetzung ausblenden</button>
+    <div id="learnStatus" class="ok"></div>
+  </div>
+  <div id="learnBody"></div>
+</div>
+
+<div id="view-wortschatz" hidden>
+  <div class="wordhead">
+    <div class="titles">
+      <h2 class="viewtitle">Wortschatz</h2>
+      <div class="viewsub">Lokal gespeicherte Vokabeln mit arabischer Bedeutung</div>
+    </div>
+    <button class="btn primary" id="addWordBtn" style="min-height:54px">+ Hinzufügen</button>
+  </div>
+  <div class="filterchips"><button class="active" id="wordAllChip">Alle (0)</button></div>
   <div id="wordList"></div>
 </div>
 
-<div id="bar" hidden>
-  <div class="now"><b id="nowName"></b><span id="nowState">Live</span></div>
-  <button id="recBtn" aria-label="Aufnehmen"><span class="dot">●</span> <span id="recLabel">Rec</span></button>
-  <button id="stop">Stopp</button>
+<div id="bar">
+  <div class="mono small" id="barMono" style="background:#c8102e">Ö1</div>
+  <div class="now"><b id="nowName">Ö1</b><span id="nowState">Bereit</span></div>
+  <button id="barPlay" aria-label="Abspielen">▶</button>
+  <button id="recBtn" aria-label="Aufnehmen"><span class="dot"></span><span id="recLabel">Aufnehmen</span></button>
 </div>
+
+<nav id="tabbar">
+  <button data-view="sender" class="active"><span class="tic">📻</span>Sender</button>
+  <button data-view="aufnahmen"><span class="tic">💿</span>Aufnahmen<span class="badge" id="recTabBadge" hidden>0</span></button>
+  <button data-view="lernen"><span class="tic">📖</span>Lernen</button>
+  <button data-view="wortschatz"><span class="tic">🔖</span>Wortschatz</button>
+</nav>
 
 <div id="sheetWrap">
   <div id="sheet">
@@ -117,7 +335,7 @@
     <div class="ar" id="sheetMeaning">…</div>
     <div class="ctx" id="sheetCtx"></div>
     <div class="row">
-      <button class="btn primary" id="sheetSave">Zu Meine Wörter</button>
+      <button class="btn primary" id="sheetSave">In den Wortschatz</button>
       <button class="btn" id="sheetSpeak">🔊 Hören</button>
       <button class="btn" id="sheetClose">Schließen</button>
     </div>
@@ -126,32 +344,30 @@
 
 <audio id="audio" preload="none"></audio>
 <audio id="recAudio" preload="metadata"></audio>
-
 <script>
 const STATIONS=[
- {id:"oe1",name:"Ö1",country:"AT",desc:"Kultur, Nachrichten und Gespräche — ideal zum Lernen",url:"https://orf-live.ors-shoutcast.at/oe1-q1a"},
- {id:"oe3",name:"Ö3",country:"AT",desc:"Popmusik, Nachrichten und Unterhaltung",url:"https://orf-live.ors-shoutcast.at/oe3-q1a"},
- {id:"fm4",name:"FM4",country:"AT",desc:"Alternative Musik und Jugendkultur",url:"https://orf-live.ors-shoutcast.at/fm4-q1a"},
- {id:"radio-wien",name:"Radio Wien",country:"AT",desc:"Nachrichten aus Wien, Service und Musik",url:"https://orf-live.ors-shoutcast.at/wie-q1a"},
- {id:"radio-noe",name:"Radio Niederösterreich",country:"AT",desc:"Nachrichten aus Niederösterreich und ruhige Musik",url:"https://orf-live.ors-shoutcast.at/noe-q1a"},
- {id:"dlf",name:"Deutschlandfunk",country:"DE",desc:"Nachrichten, Politik und Kultur — klares Deutsch",url:"https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"},
- {id:"dlf-kultur",name:"Deutschlandfunk Kultur",country:"DE",desc:"Kultur, Literatur, Klassik und Jazz",url:"https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3"},
- {id:"bayern2",name:"Bayern 2",country:"DE",desc:"Kultur, Wissen und Gespräche aus Bayern",url:"https://dispatcher.rndfnk.com/br/br2/live/mp3/mid"},
- {id:"wdr5",name:"WDR 5",country:"DE",desc:"Nachrichten, Politik und Wortprogramme",url:"https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3"},
- {id:"ndr-info",name:"NDR Info",country:"DE",desc:"Nachrichten rund um die Uhr aus Norddeutschland",url:"https://icecast.ndr.de/ndr/ndrinfo/schleswigholstein/mp3/128/stream.mp3"},
- {id:"swr-kultur",name:"SWR Kultur",country:"DE",desc:"Kultur und klassische Musik",url:"https://liveradio.swr.de/sw890cl/swr2/"},
- {id:"hr2",name:"hr2-kultur",country:"DE",desc:"Kultur, Literatur und Klassik aus Hessen",url:"https://dispatcher.rndfnk.com/hr/hr2/live/mp3/high"},
- {id:"mdr-kultur",name:"MDR Kultur",country:"DE",desc:"Kultur und Klassik aus Ostdeutschland",url:"https://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3"},
- {id:"inforadio",name:"rbb Inforadio",country:"DE",desc:"Nachrichten aus Berlin und Brandenburg",url:"https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid"},
- {id:"radioeins",name:"radioeins",country:"DE",desc:"Musik, Unterhaltung und Jugendprogramme aus Berlin",url:"https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid"}
+ {id:"oe1",name:"Ö1",country:"AT",city:"Wien",freq:92.0,desc:"Kultur, Nachrichten und Gespräche — ideal zum Lernen",url:"https://orf-live.ors-shoutcast.at/oe1-q1a"},
+ {id:"oe3",name:"Ö3",country:"AT",city:"Wien",freq:99.9,desc:"Popmusik, Nachrichten und Unterhaltung",url:"https://orf-live.ors-shoutcast.at/oe3-q1a"},
+ {id:"fm4",name:"FM4",country:"AT",city:"Wien",freq:103.8,desc:"Alternative Musik und Jugendkultur",url:"https://orf-live.ors-shoutcast.at/fm4-q1a"},
+ {id:"radio-wien",name:"Radio Wien",country:"AT",city:"Wien",freq:89.9,desc:"Nachrichten aus Wien, Service und Musik",url:"https://orf-live.ors-shoutcast.at/wie-q1a"},
+ {id:"radio-noe",name:"Radio Niederösterreich",country:"AT",city:"St. Pölten",freq:95.8,desc:"Nachrichten aus Niederösterreich und ruhige Musik",url:"https://orf-live.ors-shoutcast.at/noe-q1a"},
+ {id:"dlf",name:"Deutschlandfunk",country:"DE",city:"Köln",freq:97.7,desc:"Nachrichten, Politik und Kultur — klares Deutsch",url:"https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"},
+ {id:"dlf-kultur",name:"Deutschlandfunk Kultur",country:"DE",city:"Berlin",freq:89.6,desc:"Kultur, Literatur, Klassik und Jazz",url:"https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3"},
+ {id:"bayern2",name:"Bayern 2",country:"DE",city:"München",freq:88.4,desc:"Kultur, Wissen und Gespräche aus Bayern",url:"https://dispatcher.rndfnk.com/br/br2/live/mp3/mid"},
+ {id:"wdr5",name:"WDR 5",country:"DE",city:"Köln",freq:90.7,desc:"Nachrichten, Politik und Wortprogramme",url:"https://wdr-wdr5-live.icecastssl.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3"},
+ {id:"ndr-info",name:"NDR Info",country:"DE",city:"Hamburg",freq:92.3,desc:"Nachrichten rund um die Uhr aus Norddeutschland",url:"https://icecast.ndr.de/ndr/ndrinfo/schleswigholstein/mp3/128/stream.mp3"},
+ {id:"swr-kultur",name:"SWR Kultur",country:"DE",city:"Baden-Baden",freq:94.1,desc:"Kultur und klassische Musik",url:"https://liveradio.swr.de/sw890cl/swr2/"},
+ {id:"hr2",name:"hr2-kultur",country:"DE",city:"Frankfurt",freq:96.7,desc:"Kultur, Literatur und Klassik aus Hessen",url:"https://dispatcher.rndfnk.com/hr/hr2/live/mp3/high"},
+ {id:"mdr-kultur",name:"MDR Kultur",country:"DE",city:"Leipzig",freq:100.4,desc:"Kultur und Klassik aus Ostdeutschland",url:"https://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3"},
+ {id:"inforadio",name:"rbb Inforadio",country:"DE",city:"Berlin",freq:93.1,desc:"Nachrichten aus Berlin und Brandenburg",url:"https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid"},
+ {id:"radioeins",name:"radioeins",country:"DE",city:"Berlin",freq:95.8,desc:"Musik, Unterhaltung und Jugendprogramme aus Berlin",url:"https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid"}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtTime=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+const fmtTime=s=>{s=Math.max(0,Math.round(s||0));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 const fmtDate=iso=>{try{return new Date(iso).toLocaleString("de-AT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}catch(e){return iso||"";}};
 const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 
-// Native plugin (recording / transcription / translation). Absent in browser preview.
 let RadioNative=null;
 try{
   if(window.Capacitor){
@@ -162,20 +378,165 @@ try{
 const nativeMissingMsg="Diese Funktion geht nur in der iPhone-App. / This feature only works in the iPhone app.";
 function needNative(){ if(!RadioNative){ alert(nativeMissingMsg); return false; } return true; }
 
-// ---------- Sender ----------
-let filter="ALL", current=null, currentStation=null;
-const favs=new Set(JSON.parse(localStorage.getItem("favs")||"[]"));
-const audio=$("audio"), list=$("list"), err=$("err"), ok=$("ok"), bar=$("bar");
-$("subline").textContent=STATIONS.length+" Sender · Live hören · Aufnehmen · Transkribieren";
+const MONO={"oe1":"Ö1","oe3":"Ö3","fm4":"FM4","radio-wien":"RW","radio-noe":"NÖ","dlf":"DLF","dlf-kultur":"DK","bayern2":"B2","wdr5":"W5","ndr-info":"NDR","swr-kultur":"SWR","hr2":"hr2","mdr-kultur":"MDR","inforadio":"rbb","radioeins":"r1"};
+const MONO_COLORS={"oe1":"#c8102e","oe3":"#e87722","fm4":"#7c3aed","radio-wien":"#0e7c86","radio-noe":"#2e7d32","dlf":"#1d6fd1","dlf-kultur":"#9333ea","bayern2":"#0ea5a4","wdr5":"#b45309","ndr-info":"#0369a1","swr-kultur":"#be185d","hr2":"#15803d","mdr-kultur":"#a21caf","inforadio":"#b91c1c","radioeins":"#ea580c"};
+const countryName=c=>c==="AT"?"Österreich":"Deutschland";
 
+// Theme + info
+try{ if(localStorage.getItem("theme")==="light") document.body.classList.add("light"); }catch(e){}
+$("themeBtn").onclick=()=>{
+  document.body.classList.toggle("light");
+  try{ localStorage.setItem("theme",document.body.classList.contains("light")?"light":"dark"); }catch(e){}
+};
+$("infoBtn").onclick=()=>alert("Deutsch & Österreich Radio\nVersion 2.3.0\n"+STATIONS.length+" Sender · Live hören · MP3 aufnehmen · Deutsch lernen\n\nAufnahmen, Transkripte und Wortschatz bleiben lokal auf deinem Gerät.");
+
+// ---------- Sender ----------
+let filter="ALL", current=null, currentStation=null, selectedStation=STATIONS[0];
+const favs=new Set(JSON.parse(localStorage.getItem("favs")||"[]"));
+let recent=JSON.parse(localStorage.getItem("recent")||"[]");
+const audio=$("audio"), list=$("list"), err=$("err"), ok=$("ok");
+$("countAll").textContent=STATIONS.length;
+$("countAT").textContent=STATIONS.filter(s=>s.country==="AT").length;
+$("countDE").textContent=STATIONS.filter(s=>s.country==="DE").length;
+
+
+// ---------- Live program title (Sendungsname) ----------
+// ORF: official ORF Audio API schedule. German stations: ICY StreamTitle
+// from the stream itself (program name on talk stations, song on music ones).
+const ORF_SLUGS={"oe1":"oe1","oe3":"oe3","fm4":"fm4","radio-wien":"wie","radio-noe":"noe"};
+const programCache={};   // stationId -> {title,display,at,end}
+const orfScheduleCache={}; // slug -> {at,data}
+let currentProgram=null; // {stationId,title,display}
+
+function cleanProgramTitle(t){
+  t=String(t||"").replace(/\s+/g," ").trim();
+  t=t.replace(/^\*+\s*/,"").replace(/\s*\|\s*[a-z0-9.-]+\.orf\.at\s*$/i,"").trim();
+  if(!t) return "";
+  if(/Tagesprogramm/i.test(t)) return "";           // Ö1 ICY placeholder, not a program
+  if(/^\(?\d[\d\s/()-]{6,}\)?$/.test(t)) return ""; // phone-number only
+  return t;
+}
+async function fetchTextNative(url){
+  if(RadioNative&&RadioNative.fetchText){
+    const r=await RadioNative.fetchText({url:url});
+    if(r&&r.status>=200&&r.status<300&&r.body) return r.body;
+    throw new Error("HTTP "+(r&&r.status));
+  }
+  const r=await fetch(url); if(!r.ok) throw new Error("HTTP "+r.status);
+  return await r.text();
+}
+function fmtClock(ms){
+  const d=new Date(ms);
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+async function orfCurrentProgram(slug){
+  const cached=orfScheduleCache[slug];
+  let data;
+  if(cached&&Date.now()-cached.at<5*60*1000){ data=cached.data; }
+  else{
+    const body=await fetchTextNative("https://audioapi.orf.at/"+slug+"/api/json/current/broadcasts/");
+    data=JSON.parse(body);
+    orfScheduleCache[slug]={at:Date.now(),data:data};
+  }
+  const days=Array.isArray(data)?data:(data.days||data.broadcasts?[data]:[]);
+  const now=Date.now(); let best=null;
+  days.forEach(day=>{
+    const list=Array.isArray(day)?day:(day.broadcasts||[]);
+    list.forEach(b=>{
+      const start=b.startISO?Date.parse(b.startISO):(typeof b.start==="number"?(b.start<1e12?b.start*1000:b.start):NaN);
+      const end=b.endISO?Date.parse(b.endISO):(typeof b.end==="number"?(b.end<1e12?b.end*1000:b.end):NaN);
+      if(!isNaN(start)&&!isNaN(end)&&start<=now&&now<end) best={b:b,start:start,end:end};
+    });
+  });
+  if(!best) return null;
+  const b=best.b;
+  const main=cleanProgramTitle(b.programTitle||b.title);
+  if(!main) return null;
+  let extra=cleanProgramTitle(b.subtitle||"");
+  const ep=cleanProgramTitle(b.title||"");
+  if(ep&&ep!==main&&(!extra||!extra.includes(ep))) extra=ep+(extra?" · "+extra:"");
+  const range=fmtClock(best.start)+"–"+fmtClock(best.end);
+  return {title:main,display:range+" · "+main+(extra?" · "+extra:""),end:best.end};
+}
+async function icyCurrentTitle(s){
+  if(!RadioNative||!RadioNative.streamTitle) return null;
+  const r=await RadioNative.streamTitle({url:s.url});
+  const t=cleanProgramTitle(r&&r.title);
+  return t?{title:t,display:t,end:0}:null;
+}
+async function fetchProgram(s,force){
+  if(!s) return;
+  const cached=programCache[s.id];
+  if(cached&&!force&&Date.now()-cached.at<55*1000){ applyProgram(s,cached); return; }
+  let prog=null;
+  try{ if(ORF_SLUGS[s.id]) prog=await orfCurrentProgram(ORF_SLUGS[s.id]); }catch(e){}
+  if(!prog){ try{ prog=await icyCurrentTitle(s); }catch(e){} }
+  if(prog){
+    prog.at=Date.now(); programCache[s.id]=prog;
+    if(selectedStation&&selectedStation.id===s.id) applyProgram(s,prog);
+  }
+  // On failure keep the station description silently — never invent a name.
+}
+function applyProgram(s,prog){
+  currentProgram={stationId:s.id,title:prog.title,display:prog.display};
+  $("heroDesc").textContent=prog.display;
+  if(!recording) $("nowState").textContent=prog.title;
+  if(current===s.id&&"mediaSession" in navigator){
+    try{ navigator.mediaSession.metadata=new MediaMetadata({title:prog.title,artist:s.name,album:"Deutsch & Österreich Radio"}); }catch(e){}
+  }
+}
+setInterval(()=>{ if(selectedStation) fetchProgram(selectedStation,true); },60000);
+
+function updateHero(s,state){
+  try{
+    const hero=$("hero"); if(!hero||!s) return;
+    const live=state==="live";
+    hero.classList.toggle("live",live);
+    $("heroStatus").textContent=live?"Live":(state==="connecting"?"Verbinde…":"Bereit");
+    $("heroName").textContent=s.name;
+    $("heroMeta").textContent=countryName(s.country)+" • "+s.city+" • MP3";
+    const prog=programCache[s.id];
+    $("heroDesc").textContent=prog?prog.display:s.desc;
+    fetchProgram(s,false);
+    $("freqVal").textContent=s.freq.toFixed(1);
+    $("needle").style.left=((s.freq-88)/20*100)+"%";
+    $("barMono").textContent=MONO[s.id]||"♪";
+    $("barMono").style.background=MONO_COLORS[s.id]||"#33465e";
+    $("nowName").textContent=s.name;
+    if(!recording) $("nowState").textContent=prog?prog.title:(live?"Live":s.desc);
+    $("barPlay").textContent=live?"❚❚":"▶";
+  }catch(e){}
+}
+function renderFavChips(){
+  const ids=[];
+  favs.forEach(id=>{ if(!ids.includes(id)) ids.push(id); });
+  recent.forEach(id=>{ if(!ids.includes(id)) ids.push(id); });
+  const box=$("favChips"); box.innerHTML="";
+  $("favSection").hidden=!ids.length;
+  ids.slice(0,8).forEach(id=>{
+    const s=STATIONS.find(x=>x.id===id); if(!s) return;
+    const b=document.createElement("button");
+    b.className="chip"+(current===s.id?" playing":"");
+    b.innerHTML=`<span class="mono small" style="background:${MONO_COLORS[s.id]}">${MONO[s.id]}</span>
+      <span><span class="cname">${esc(s.name)}</span><br>
+      <span class="csub">${favs.has(id)?'<span class="star">★</span> Favorit':"Zuletzt gehört"}</span></span>`;
+    b.onclick=()=>toggle(s);
+    box.appendChild(b);
+  });
+}
 function render(){
   const q=$("q").value.toLowerCase();
   list.innerHTML="";
-  STATIONS.filter(s=>(filter==="ALL"||s.country===filter||(filter==="FAV"&&favs.has(s.id)))
-    && s.name.toLowerCase().includes(q)).forEach(s=>{
+  const shown=STATIONS.filter(s=>(filter==="ALL"||s.country===filter||(filter==="FAV"&&favs.has(s.id)))
+    && (s.name+" "+s.desc).toLowerCase().includes(q));
+  $("listCount").textContent=shown.length;
+  shown.forEach(s=>{
     const d=document.createElement("div");
     d.className="station"+(current===s.id?" playing":"");
-    d.innerHTML=`<div class="info"><div class="name"></div><div class="desc"></div></div>
+    d.innerHTML=`<div class="mono" aria-hidden="true" style="background:${MONO_COLORS[s.id]}">${MONO[s.id]}</div>
+      <div class="info"><div class="nameline"><span class="name"></span>
+      <span class="pill ${s.country.toLowerCase()}">${countryName(s.country)}</span></div>
+      <div class="desc"></div></div>
       <button class="fav${favs.has(s.id)?" on":""}" aria-label="Favorit">★</button>
       <button class="play" aria-label="Abspielen">${current===s.id?"❚❚":"▶"}</button>`;
     d.querySelector(".name").textContent=s.name;
@@ -186,46 +547,63 @@ function render(){
     list.appendChild(d);
   });
   if(!list.children.length) list.innerHTML='<p class="empty">Keine Sender gefunden / No stations found</p>';
+  renderFavChips();
 }
 async function toggle(s){
   err.textContent=""; ok.textContent="";
-  if(current===s.id){ if(recording){ if(!confirm("Aufnahme läuft. Sender stoppen und Aufnahme speichern? / Recording in progress. Stop station and save recording?")) return; await stopRecording(); } stop(); return; }
-  if(recording){ alert("Bitte zuerst die Aufnahme stoppen. / Please stop the recording first."); return; }
+  selectedStation=s;
+  if(current===s.id){ if(recording){ if(!confirm("Aufnahme läuft. Sender stoppen und Aufnahme speichern?")) return; await stopRecording(); } stop(); return; }
+  if(recording){ alert("Bitte zuerst die Aufnahme stoppen."); return; }
   stopRecPlayback();
   current=s.id; currentStation=s; audio.src=s.url;
-  $("nowName").textContent=s.name;
-  $("nowState").textContent="Verbinde… / Connecting…";
-  bar.hidden=false; render();
-  try{await audio.play();
-    $("nowState").textContent="Live";
-    if("mediaSession" in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"Radio Deutsch & Österreich"});
-  }catch(e){err.textContent="Sender konnte nicht gestartet werden. Bitte Verbindung prüfen. / Could not start station.";stop();}
+  recent=[s.id,...recent.filter(id=>id!==s.id)].slice(0,6);
+  try{ localStorage.setItem("recent",JSON.stringify(recent)); }catch(e){}
+  render(); updateHero(s,"connecting");
+  try{await audio.play(); updateHero(s,"live");
+    if("mediaSession" in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:(programCache[s.id]&&programCache[s.id].title)||s.name,artist:s.name,album:"Deutsch & Österreich Radio"});
+  }catch(e){err.textContent="Sender konnte nicht gestartet werden. Bitte Verbindung prüfen.";stop();}
 }
-function stop(){audio.pause();audio.removeAttribute("src");audio.load();current=null;currentStation=null;bar.hidden=true;render();}
-$("stop").onclick=async()=>{ if(recording){ if(!confirm("Aufnahme läuft. Stoppen und speichern? / Recording in progress. Stop and save?")) return; await stopRecording(); } stop(); };
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");filter=b.dataset.f;render();});
+function stop(){
+  audio.pause(); audio.removeAttribute("src"); audio.load();
+  const s=selectedStation; current=null; currentStation=null;
+  render(); updateHero(s,"idle");
+}
+$("barPlay").onclick=()=>toggle(currentStation||selectedStation);
+document.querySelectorAll(".segmented button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".segmented button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); $("favChip").classList.remove("active");
+  filter=b.dataset.f; render();
+});
+$("favChip").onclick=()=>{
+  const on=filter!=="FAV";
+  filter=on?"FAV":"ALL";
+  $("favChip").classList.toggle("active",on);
+  document.querySelectorAll(".segmented button").forEach(x=>x.classList.toggle("active",!on&&x.dataset.f==="ALL"));
+  render();
+};
 $("q").oninput=render;
 
-// ---------- Main tabs ----------
-document.querySelectorAll(".maintabs button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".maintabs button").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  ["sender","aufnahmen","woerter"].forEach(v=>$("view-"+v).hidden=v!==b.dataset.view);
-  if(b.dataset.view==="aufnahmen") loadRecordings();
-  if(b.dataset.view==="woerter") renderWords();
-});
-function showView(v){ document.querySelector('.maintabs button[data-view="'+v+'"]').click(); }
+// ---------- Tabs ----------
+function showView(v){
+  if(v==="woerter") v="wortschatz";
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  ["sender","aufnahmen","lernen","wortschatz"].forEach(x=>$("view-"+x).hidden=x!==v);
+  if(v==="aufnahmen") loadRecordings();
+  if(v==="lernen"){ loadRecordings().then(renderLernen); }
+  if(v==="wortschatz") renderWords();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 
 // ---------- Recording ----------
 let recording=false, recStart=0, recTimer=null;
 $("recBtn").onclick=()=>{ recording?stopRecording():startRecording(); };
 async function startRecording(){
   if(!needNative()) return;
-  if(!currentStation){ alert("Bitte zuerst einen Sender abspielen. / Please play a station first."); return; }
+  if(!currentStation){ alert("Bitte zuerst einen Sender abspielen."); return; }
   try{
-    await RadioNative.startRecording({url:currentStation.url,stationName:currentStation.name});
+    const progTitle=(currentProgram&&currentProgram.stationId===currentStation.id)?currentProgram.title:"";
+    await RadioNative.startRecording({url:currentStation.url,stationName:currentStation.name,programTitle:progTitle});
     recording=true; recStart=Date.now();
     $("recBtn").classList.add("recording");
     tickRec(); recTimer=setInterval(tickRec,500);
@@ -236,109 +614,166 @@ function tickRec(){ $("recLabel").textContent=fmtTime((Date.now()-recStart)/1000
 async function stopRecording(){
   if(!recording) return;
   recording=false; clearInterval(recTimer);
-  $("recBtn").classList.remove("recording"); $("recLabel").textContent="Rec";
+  $("recBtn").classList.remove("recording"); $("recLabel").textContent="Aufnehmen";
   if(currentStation) $("nowState").textContent="Live";
   try{
     const info=await RadioNative.stopRecording();
-    ok.textContent="Aufnahme gespeichert: "+info.stationName+" · "+fmtTime(info.durationSec)+" · "+info.format+" — unter „Aufnahmen“ findest du sie.";
-    $("recNotice").innerHTML='<div class="notice">Neue Aufnahme gespeichert: <b>'+esc(info.stationName)+'</b> · '+fmtTime(info.durationSec)+' · '+esc(info.format)+'<br>Tippe auf „Transkribieren“ für deutschen Text mit arabischer Übersetzung darunter.</div>';
+    ok.textContent="Aufnahme gespeichert: "+info.stationName+" · "+fmtTime(info.durationSec)+" · "+info.format;
+    $("recNotice").innerHTML='<div class="notice">Neue Aufnahme gespeichert: <b>'+esc(info.stationName)+'</b> · '+fmtTime(info.durationSec)+' · '+esc(info.format)+'<br>Tippe auf „Lernen“ für deutschen Text mit arabischer Übersetzung darunter.</div>';
     loadRecordings();
   }catch(e){ err.textContent=String(e&&e.message||e); }
 }
 
 // ---------- Aufnahmen ----------
-let recordings=[];
+let recordings=[], selFile=null;
 const transcripts=JSON.parse(localStorage.getItem("transcripts")||"{}");
 function saveTranscripts(){ localStorage.setItem("transcripts",JSON.stringify(transcripts)); }
+const recAudio=$("recAudio");
+let playingFile=null, abA=null, abB=null;
 
 async function loadRecordings(){
-  const box=$("recList"); $("recErr").textContent="";
-  if(!RadioNative){ box.innerHTML='<p class="empty">'+esc(nativeMissingMsg)+'</p>'; return; }
+  $("recErr").textContent="";
+  if(!RadioNative){
+    $("recList").innerHTML='<p class="empty">'+esc(nativeMissingMsg)+'</p>';
+    $("playerCard").innerHTML=""; updateRecBadge(); return;
+  }
   try{
     const res=await RadioNative.listRecordings();
     recordings=res.recordings||[];
-    renderRecordings();
+    if(!recordings.some(r=>r.fileName===selFile)) selFile=recordings.length?recordings[0].fileName:null;
+    updateRecBadge(); renderRecordings(); renderLearnSelect();
   }catch(e){ $("recErr").textContent=String(e&&e.message||e); }
 }
+function updateRecBadge(){
+  $("recBadge").textContent=recordings.length+" MP3";
+  const b=$("recTabBadge"); b.hidden=!recordings.length; b.textContent=recordings.length;
+}
+function selRecording(){ return recordings.find(r=>r.fileName===selFile)||null; }
 function renderRecordings(){
   const box=$("recList"); box.innerHTML="";
+  renderPlayerCard();
   if(!recordings.length){
-    box.innerHTML='<p class="empty">Noch keine Aufnahmen.<br>Spiele einen Sender und tippe unten auf ● Rec.<br><br>No recordings yet. Play a station and tap ● Rec.</p>';
+    box.innerHTML='<p class="empty">Noch keine Aufnahmen.<br>Spiele einen Sender und tippe unten auf „Aufnehmen“.</p>';
     return;
   }
   recordings.forEach(r=>{
-    const d=document.createElement("div"); d.className="card";
-    const hasT=!!transcripts[r.fileName];
+    const d=document.createElement("div");
+    d.className="card reccard"+(playingFile===r.fileName&&!recAudio.paused?" playing":"");
     d.innerHTML=`
-      <div class="title">${esc(r.stationName||r.fileName)}</div>
-      <div class="meta">${esc(fmtDate(r.createdAt))} · ${fmtTime(r.durationSec)} · ${esc(r.format||"")} · ${fmtSize(r.sizeBytes||0)}</div>
-      <div class="progress"><div></div></div>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn primary act-play">▶ Abspielen</button>
-        <span class="time">0:00 / ${fmtTime(r.durationSec)}</span>
-        <button class="btn act-speed">1×</button>
-        <button class="btn act-ab">A–B</button>
-      </div>
+      <div class="title">${esc(r.title||(r.programTitle?((r.stationName||"")+" — "+r.programTitle):(r.stationName||r.fileName)))}</div>
+      <div class="meta">${esc(r.stationName||"")} · ${esc(fmtDate(r.createdAt))} · ${fmtTime(r.durationSec)} · ${fmtSize(r.sizeBytes||0)}</div>
       <div class="row">
-        <button class="btn act-transcribe">${hasT?"Text anzeigen":"Transkribieren"}</button>
+        <button class="btn primary act-play">${playingFile===r.fileName&&!recAudio.paused?"❚❚ Pause":"▶ Abspielen"}</button>
+        <button class="btn act-learn">📖 Lernen</button>
         <button class="btn act-share">Teilen</button>
-        <button class="btn danger act-delete">Löschen</button>
+        <button class="btn danger act-delete" aria-label="Löschen">✕</button>
       </div>
       <div class="status ok"></div>
       <div class="transcript" hidden></div>`;
-    d.querySelector(".act-play").onclick=()=>toggleRecPlayback(r,d);
-    d.querySelector(".act-speed").onclick=e=>cycleSpeed(e.target);
-    d.querySelector(".act-ab").onclick=e=>toggleAB(e.target);
+    d.querySelector(".act-play").onclick=()=>{ selFile=r.fileName; toggleRecPlayback(r); };
+    d.querySelector(".act-learn").onclick=()=>learnRecording(r,d);
     d.querySelector(".act-share").onclick=async()=>{ if(needNative()){ try{await RadioNative.shareRecording({fileName:r.fileName});}catch(e){$("recErr").textContent=String(e&&e.message||e);} } };
     d.querySelector(".act-delete").onclick=async()=>{
-      if(!confirm("Aufnahme löschen? / Delete recording?")) return;
+      if(!confirm("Aufnahme löschen?")) return;
       stopRecPlayback();
       try{ await RadioNative.deleteRecording({fileName:r.fileName}); delete transcripts[r.fileName]; saveTranscripts(); loadRecordings(); }
       catch(e){ $("recErr").textContent=String(e&&e.message||e); }
     };
-    d.querySelector(".act-transcribe").onclick=()=>transcribeRecording(r,d);
     box.appendChild(d);
-    if(hasT) renderTranscript(r,d,false);
   });
 }
-
-// Recording playback with speed + A-B repeat
-const recAudio=$("recAudio");
-let playingFile=null, playingCard=null, abA=null, abB=null;
+function renderPlayerCard(){
+  const r=selRecording(), box=$("playerCard");
+  if(!r){ box.innerHTML=""; return; }
+  const playing=playingFile===r.fileName&&!recAudio.paused;
+  box.innerHTML=`
+  <div class="card player">
+    <div class="phead">
+      <div class="pinfo">
+        <div class="pkicker">${esc(r.stationName||"Aufnahme")} · ${esc((r.format||"MP3").toUpperCase())}</div>
+        <div class="ptitle">${esc(r.title||(r.programTitle?((r.stationName||"")+" — "+r.programTitle):(r.stationName||r.fileName)))}</div>
+      </div>
+      <button class="btn primary" id="playerLearn">📖 Lernen</button>
+    </div>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+    <div class="times"><span id="curTime">00:00</span><span id="durTime">${fmtTime(r.durationSec)}</span></div>
+    <div class="transport">
+      <button class="skip" id="back10">↺ -10s</button>
+      <button id="recPlayBtn" aria-label="Abspielen">${playing?"❚❚":"▶"}</button>
+      <button class="skip" id="fwd10">+10s ↻</button>
+    </div>
+    <div class="grouplabel">Geschwindigkeit</div>
+    <div class="speedrow" id="speedRow">
+      ${[0.75,1,1.25,1.5].map(v=>`<button data-speed="${v}" class="${recAudio.playbackRate===v?"active":""}">${String(v).replace(".",",")}x</button>`).join("")}
+    </div>
+    <div class="grouplabel">A–B Wiederholung</div>
+    <div class="abrow">
+      <button id="setA">${abA!==null?"A: "+fmtTime(abA):"A setzen"}</button>
+      <button id="setB">${abB!==null?"B: "+fmtTime(abB):"B setzen"}</button>
+    </div>
+  </div>`;
+  $("playerLearn").onclick=()=>learnRecording(r,null);
+  $("recPlayBtn").onclick=()=>toggleRecPlayback(r);
+  $("back10").onclick=()=>{ ensureRecLoaded(r); recAudio.currentTime=Math.max(0,(recAudio.currentTime||0)-10); };
+  $("fwd10").onclick=()=>{ ensureRecLoaded(r); recAudio.currentTime=(recAudio.currentTime||0)+10; };
+  $("seek").oninput=e=>{
+    ensureRecLoaded(r);
+    const dur=recAudio.duration||r.durationSec||0;
+    if(dur) recAudio.currentTime=dur*Number(e.target.value)/1000;
+  };
+  document.querySelectorAll("#speedRow button").forEach(b=>b.onclick=()=>{
+    recAudio.playbackRate=Number(b.dataset.speed); renderPlayerCard();
+  });
+  $("setA").onclick=()=>{ ensureRecLoaded(r); abA=recAudio.currentTime||0; if(abB!==null&&abB<=abA) abB=null; renderPlayerCard(); };
+  $("setB").onclick=()=>{
+    ensureRecLoaded(r);
+    const t=recAudio.currentTime||0;
+    if(abA!==null&&t>abA){ abB=t; recAudio.currentTime=abA; recAudio.play().catch(()=>{}); }
+    else if(abA===null){ abA=0; abB=t>0?t:null; }
+    renderPlayerCard();
+  };
+  syncPlayerUI();
+}
 function fileSrc(r){
   try{ if(window.Capacitor&&window.Capacitor.convertFileSrc) return window.Capacitor.convertFileSrc(r.path); }catch(e){}
   return r.path;
 }
-function toggleRecPlayback(r,card){
-  if(playingFile===r.fileName && !recAudio.paused){ recAudio.pause(); updatePlayBtn(); return; }
+function ensureRecLoaded(r){
   if(playingFile!==r.fileName){
     if(current) stop();
-    recAudio.src=fileSrc(r); playingFile=r.fileName; playingCard=card; abA=null; abB=null;
+    recAudio.src=fileSrc(r); playingFile=r.fileName; abA=null; abB=null;
   }
-  recAudio.play().catch(e=>{ $("recErr").textContent="Wiedergabe fehlgeschlagen. / Playback failed."; });
-  updatePlayBtn();
 }
-function stopRecPlayback(){ recAudio.pause(); if(playingCard) updatePlayBtn(); }
-function updatePlayBtn(){
-  document.querySelectorAll(".act-play").forEach(b=>b.textContent="▶ Abspielen");
-  if(playingCard && !recAudio.paused) playingCard.querySelector(".act-play").textContent="❚❚ Pause";
+function toggleRecPlayback(r){
+  selFile=r.fileName;
+  if(playingFile===r.fileName && !recAudio.paused){ recAudio.pause(); return; }
+  ensureRecLoaded(r);
+  recAudio.play().catch(()=>{ $("recErr").textContent="Wiedergabe fehlgeschlagen."; });
+  renderRecordings();
 }
-recAudio.addEventListener("play",updatePlayBtn);
-recAudio.addEventListener("pause",updatePlayBtn);
-recAudio.addEventListener("ended",updatePlayBtn);
+function stopRecPlayback(){ recAudio.pause(); }
+function syncPlayerUI(){
+  const r=selRecording(); if(!r) return;
+  const seek=$("seek"); if(!seek) return;
+  const dur=recAudio.duration||r.durationSec||0, cur=playingFile===r.fileName?(recAudio.currentTime||0):0;
+  seek.value=dur?Math.round(cur/dur*1000):0;
+  $("curTime").textContent=fmtTime(cur);
+  $("durTime").textContent=fmtTime(dur);
+  const pb=$("recPlayBtn");
+  if(pb) pb.textContent=(playingFile===r.fileName&&!recAudio.paused)?"❚❚":"▶";
+}
+["play","pause","ended"].forEach(ev=>recAudio.addEventListener(ev,()=>{ syncPlayerUI(); renderRecordings(); }));
 recAudio.addEventListener("timeupdate",()=>{
-  if(!playingCard) return;
-  const dur=recAudio.duration||0, cur=recAudio.currentTime||0;
-  playingCard.querySelector(".progress>div").style.width=(dur?cur/dur*100:0)+"%";
-  playingCard.querySelector(".time").textContent=fmtTime(cur)+" / "+fmtTime(dur);
-  if(abA!==null&&abB!==null&&cur>=abB) recAudio.currentTime=abA;
+  syncPlayerUI();
+  if(abA!==null&&abB!==null&&recAudio.currentTime>=abB) recAudio.currentTime=abA;
 });
-const speeds=[1,0.75,0.5,1.25,1.5]; let speedIdx=0;
-function cycleSpeed(btn){ speedIdx=(speedIdx+1)%speeds.length; recAudio.playbackRate=speeds[speedIdx]; btn.textContent=String(speeds[speedIdx]).replace(".",",")+"×"; }
-function toggleAB(btn){
-  if(abA===null){ abA=recAudio.currentTime||0; btn.textContent="A "+fmtTime(abA)+" → B?"; }
-  else if(abB===null){ abB=recAudio.currentTime||0; if(abB<=abA){abB=null;return;} btn.textContent="A–B "+fmtTime(abA)+"–"+fmtTime(abB)+" ✕"; recAudio.currentTime=abA; recAudio.play(); }
-  else { abA=null; abB=null; btn.textContent="A–B"; }
+async function learnRecording(r,card){
+  selFile=r.fileName;
+  if(!transcripts[r.fileName]){
+    await transcribeRecording(r,card);
+    if(!transcripts[r.fileName]) return;
+  }
+  showView("lernen");
 }
 
 // ---------- Transcription + Arabic under each line ----------
@@ -356,27 +791,27 @@ function groupSegments(segments){
   return lines.map(l=>({de:l.words.join(" ").replace(/\s+([,.!?;:])/g,"$1").trim(),ar:"",start:l.start}));
 }
 async function transcribeRecording(r,card){
-  const status=card.querySelector(".status"), btn=card.querySelector(".act-transcribe");
-  const box=card.querySelector(".transcript");
-  if(transcripts[r.fileName] && box.hidden===false){ box.hidden=true; btn.textContent="Text anzeigen"; return; }
-  if(transcripts[r.fileName]){ renderTranscript(r,card,true); btn.textContent="Text ausblenden"; return; }
+  const status=card?card.querySelector(".status"):null;
+  if(transcripts[r.fileName]){ renderLernen(); return; }
   if(!needNative()) return;
-  btn.disabled=true; status.textContent="Transkribiere auf dem Gerät… das kann dauern. / Transcribing on device…";
+  if(status) status.textContent="Transkribiere auf dem Gerät… das kann dauern.";
+  $("learnStatus").textContent="Transkribiere auf dem Gerät… das kann dauern.";
   try{
     const res=await RadioNative.transcribe({fileName:r.fileName});
     const lines=groupSegments(res.segments);
-    if(!lines.length) throw new Error("Kein Text erkannt. / No speech recognized.");
+    if(!lines.length) throw new Error("Kein Text erkannt.");
     transcripts[r.fileName]={lines:lines,createdAt:new Date().toISOString()};
     saveTranscripts();
-    renderTranscript(r,card,true);
-    status.textContent=(res.warning?res.warning+" ":"")+"Übersetze ins Arabische… / Translating…";
+    if(status) status.textContent="Übersetze ins Arabische…";
     await translateLines(r,card);
-    status.textContent="Fertig. Tippe auf ein deutsches Wort für die Bedeutung. / Done. Tap a German word for its meaning.";
-    btn.textContent="Text ausblenden";
+    if(status) status.textContent="Fertig.";
+    $("learnStatus").textContent="Fertig. Tippe auf ein deutsches Wort für die Bedeutung.";
+    renderLernen();
   }catch(e){
-    status.textContent="";
+    if(status) status.textContent="";
+    $("learnStatus").textContent="";
     $("recErr").textContent=String(e&&e.message||e);
-  }finally{ btn.disabled=false; }
+  }
 }
 async function translateLines(r,card){
   const t=transcripts[r.fileName]; if(!t) return;
@@ -385,35 +820,80 @@ async function translateLines(r,card){
   try{
     const res=await RadioNative.translate({texts:missing.map(i=>t.lines[i].de)});
     (res.translations||[]).forEach((ar,k)=>{ t.lines[missing[k]].ar=ar; });
-    saveTranscripts(); renderTranscript(r,card,true);
+    saveTranscripts(); renderLernen();
   }catch(e){
-    $("recErr").textContent=String(e&&e.message||e)+" — Deutscher Text ist gespeichert. Tippe erneut auf „Transkribieren“, um die Übersetzung zu wiederholen.";
-    // Allow retry: clear nothing, next tap re-runs translation via button below.
-    const status=card.querySelector(".status");
-    status.innerHTML='<button class="btn" id="retryTr">Übersetzung erneut versuchen</button>';
-    const rb=status.querySelector("#retryTr");
-    if(rb) rb.onclick=async()=>{ status.textContent="Übersetze…"; await translateLines(r,card); status.textContent="Fertig."; };
+    $("recErr").textContent=String(e&&e.message||e);
+    const status=card?card.querySelector(".status"):null;
+    if(status){
+      status.innerHTML='<button class="btn" id="retryTr">Übersetzung erneut versuchen</button>';
+      const rb=status.querySelector("#retryTr");
+      if(rb) rb.onclick=async()=>{ status.textContent="Übersetze…"; await translateLines(r,card); status.textContent="Fertig."; };
+    }
   }
 }
-function renderTranscript(r,card,show){
-  const t=transcripts[r.fileName]; const box=card.querySelector(".transcript");
-  if(!t){ box.hidden=true; return; }
-  box.hidden=!show;
-  box.innerHTML=t.lines.map((l,li)=>{
+
+// ---------- Lernen ----------
+let showAr=true;
+$("toggleAr").onclick=()=>{
+  showAr=!showAr;
+  $("toggleAr").textContent=showAr?"Arabische Übersetzung ausblenden":"Arabische Übersetzung anzeigen";
+  renderLernen();
+};
+function renderLearnSelect(){
+  const sel=$("learnSelect"); if(!sel) return;
+  const prev=selFile;
+  sel.innerHTML=recordings.length
+    ? recordings.map(r=>`<option value="${esc(r.fileName)}">${esc(r.title||(r.programTitle?((r.stationName||"")+" — "+r.programTitle):(r.stationName||r.fileName)))} — ${esc(fmtDate(r.createdAt))}</option>`).join("")
+    : '<option value="">Noch keine Aufnahmen</option>';
+  if(prev&&recordings.some(r=>r.fileName===prev)) sel.value=prev;
+  sel.onchange=()=>{ selFile=sel.value; renderLernen(); };
+}
+function renderLernen(){
+  renderLearnSelect();
+  const body=$("learnBody");
+  const r=selRecording();
+  if(!r){
+    body.innerHTML='<p class="empty">Noch keine Aufnahmen.<br>Spiele einen Sender, tippe auf „Aufnehmen“ und komm dann hierher zurück.</p>';
+    return;
+  }
+  const t=transcripts[r.fileName];
+  if(!t){
+    body.innerHTML=`<div class="card"><div style="font-size:17px;line-height:1.55">
+      Für diese Aufnahme gibt es noch keinen Text.</div>
+      <div style="color:var(--muted);margin:8px 0 14px;line-height:1.5">Transkribiere sie auf dem Gerät: deutscher Text, arabische Übersetzung darunter, jedes Wort antippbar.</div>
+      <button class="btn primary" id="learnTranscribe" style="width:100%;min-height:54px">Transkribieren</button></div>`;
+    $("learnTranscribe").onclick=()=>transcribeRecording(r,null);
+    return;
+  }
+  body.innerHTML=t.lines.map((l,li)=>{
     const words=l.de.split(/\s+/).map(w=>'<button class="w" data-line="'+li+'">'+esc(w)+'</button>').join(" ");
-    return '<div class="line"><span class="ts">'+fmtTime(l.start)+'</span><div class="de">'+words+'</div>'
-      +(l.ar?'<div class="ar" lang="ar">'+esc(l.ar)+'</div>':'')+'</div>';
+    return `<div class="card sentence">
+      <div class="shead"><button class="listen" data-start="${l.start||0}">🔊 Satz anhören</button>
+      <span class="hint">Wort antippen zum Speichern</span></div>
+      <div class="de">${words}</div>
+      ${showAr&&l.ar?'<div class="ar" lang="ar">'+esc(l.ar)+'</div>':""}
+      <div class="ts">${fmtTime(l.start)}</div></div>`;
   }).join("");
-  box.querySelectorAll(".w").forEach(b=>b.onclick=()=>openWord(b.textContent,t.lines[Number(b.dataset.line)].de));
+  body.querySelectorAll(".w").forEach(b=>b.onclick=()=>openWord(b.textContent,t.lines[Number(b.dataset.line)].de));
+  body.querySelectorAll(".listen").forEach(b=>b.onclick=()=>{
+    ensureRecLoaded(r);
+    recAudio.currentTime=Number(b.dataset.start)||0;
+    recAudio.play().catch(()=>{});
+  });
 }
 
-// ---------- Meine Wörter ----------
+// ---------- Wortschatz ----------
 let words=JSON.parse(localStorage.getItem("myWords")||"[]");
 function saveWords(){ localStorage.setItem("myWords",JSON.stringify(words)); }
 function renderWords(){
+  $("wordAllChip").textContent="Alle ("+words.length+")";
   const box=$("wordList"); box.innerHTML="";
   if(!words.length){
-    box.innerHTML='<p class="empty">Noch keine Wörter.<br>Transkribiere eine Aufnahme und tippe auf ein deutsches Wort.<br><br>No words yet. Transcribe a recording and tap a German word.</p>';
+    box.innerHTML=`<div class="card" style="text-align:center;padding:28px 18px">
+      <div style="font-size:20px;font-weight:800;margin-bottom:10px">Dein Wortschatz ist noch leer</div>
+      <div style="color:var(--muted);line-height:1.6;margin-bottom:18px">Öffne den Tab „Lernen“ und tippe auf ein beliebiges deutsches Wort, um es mit Bedeutung zu speichern.</div>
+      <button class="btn primary" id="firstWordBtn" style="min-height:54px">+ Erstes Wort hinzufügen</button></div>`;
+    $("firstWordBtn").onclick=addWordManual;
     return;
   }
   words.forEach((w,i)=>{
@@ -429,6 +909,15 @@ function renderWords(){
     box.appendChild(d);
   });
 }
+function addWordManual(){
+  const word=prompt("Deutsches Wort:");
+  if(!word||!word.trim()) return;
+  const meaning=prompt("Arabische Bedeutung für „"+word.trim()+"“:");
+  if(meaning===null) return;
+  words.unshift({word:word.trim(),meaning:meaning.trim(),context:"",addedAt:new Date().toISOString()});
+  saveWords(); renderWords();
+}
+$("addWordBtn").onclick=addWordManual;
 function speakGerman(text){
   try{ const u=new SpeechSynthesisUtterance(text); u.lang="de-DE"; u.rate=0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
@@ -462,10 +951,12 @@ $("sheetSave").onclick=()=>{
     saveWords();
   }
   $("sheetSave").textContent="Gespeichert ✓";
-  setTimeout(()=>{ $("sheetSave").textContent="Zu Meine Wörter"; $("sheetWrap").classList.remove("open"); },700);
+  setTimeout(()=>{ $("sheetSave").textContent="In den Wortschatz"; $("sheetWrap").classList.remove("open"); },700);
 };
 
 render();
+updateHero(selectedStation,"idle");
+loadRecordings();
 </script>
 </body>
 </html>
