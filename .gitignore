@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+Payload/
+*.ipa
+
+# OS files
+.DS_Store
